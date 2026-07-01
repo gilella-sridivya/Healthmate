@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Symptom Checker — HealthMate</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-blob"></div></div>
+<div class="page">
+  <nav class="navbar">
+    <a class="nav-brand" href="/"><div class="nav-logo"><i class="ti ti-heart-rate-monitor"></i></div><span class="nav-brand-name">HealthMate</span></a>
+    <ul class="nav-links">
+      <li><a href="/symptom" class="active"><i class="ti ti-stethoscope"></i> Symptoms</a></li>
+      <li><a href="/medicine"><i class="ti ti-pill"></i> Medicine</a></li>
+      <li><a href="/diet"><i class="ti ti-salad"></i> Diet</a></li>
+      <li><a href="/bmi"><i class="ti ti-scale"></i> BMI</a></li>
+    </ul>
+  </nav>
+  <div class="inner-page">
+    <div class="page-header">
+      <h1><i class="ti ti-stethoscope" style="color:var(--blue-400);margin-right:10px;vertical-align:-3px;"></i>Symptom Checker</h1>
+      <p>Select your symptoms or type them below to get possible causes and advice.</p>
+    </div>
+    <div class="panel">
+      <p class="section-label" style="margin-bottom:12px;">Common symptoms — tap to select</p>
+      <div class="symptom-tags">
+        <button class="sym-tag" onclick="toggleTag(this,'fever')">🌡️ Fever</button>
+        <button class="sym-tag" onclick="toggleTag(this,'headache')">🤕 Headache</button>
+        <button class="sym-tag" onclick="toggleTag(this,'cough')">🫁 Cough</button>
+        <button class="sym-tag" onclick="toggleTag(this,'sore throat')">😣 Sore Throat</button>
+        <button class="sym-tag" onclick="toggleTag(this,'nausea')">🤢 Nausea</button>
+        <button class="sym-tag" onclick="toggleTag(this,'fatigue')">😴 Fatigue</button>
+        <button class="sym-tag" onclick="toggleTag(this,'chest pain')">💔 Chest Pain</button>
+        <button class="sym-tag" onclick="toggleTag(this,'shortness of breath')">😮‍💨 Shortness of Breath</button>
+        <button class="sym-tag" onclick="toggleTag(this,'stomach ache')">🤧 Stomach Ache</button>
+        <button class="sym-tag" onclick="toggleTag(this,'dizziness')">😵 Dizziness</button>
+        <button class="sym-tag" onclick="toggleTag(this,'body aches')">💪 Body Aches</button>
+        <button class="sym-tag" onclick="toggleTag(this,'rash')">🔴 Skin Rash</button>
+        <button class="sym-tag" onclick="toggleTag(this,'runny nose')">🤧 Runny Nose</button>
+        <button class="sym-tag" onclick="toggleTag(this,'vomiting')">🤮 Vomiting</button>
+        <button class="sym-tag" onclick="toggleTag(this,'back pain')">🦴 Back Pain</button>
+        <button class="sym-tag" onclick="toggleTag(this,'eye pain')">👁️ Eye Pain</button>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label>Or describe your symptoms in detail</label>
+        <textarea id="symptomInput" placeholder="e.g. I have had a fever for 2 days with body aches and a mild cough…" rows="3"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="checkSymptoms()" style="width:100%;justify-content:center;">
+        <i class="ti ti-search"></i> Check Symptoms
+      </button>
+      <div id="result" class="result-card"></div>
+    </div>
+    <div style="margin-top:16px;padding:14px 18px;background:var(--coral-50);border:1px solid rgba(216,90,48,0.2);border-radius:var(--radius-sm);font-size:14px;color:var(--coral-600);">
+      <i class="ti ti-alert-triangle"></i> <strong>Emergency?</strong> If you have severe chest pain, difficulty breathing, or signs of stroke — call emergency services immediately.
+    </div>
+  </div>
+</div>
+<script>
+let selectedTags = [];
+function toggleTag(btn, value) {
+  btn.classList.toggle('active');
+  selectedTags = selectedTags.includes(value) ? selectedTags.filter(t => t !== value) : [...selectedTags, value];
+  if (selectedTags.length) document.getElementById('symptomInput').value = selectedTags.join(', ');
+  else document.getElementById('symptomInput').value = '';
+}
+
+const symptomData = {
+  'chest pain':           { title: '⚠️ Possible Emergency', warn: true,  body: 'Chest pain can indicate a serious cardiac or pulmonary condition. <strong>Call emergency services immediately</strong> or go to the nearest emergency room.' },
+  'shortness of breath':  { title: '⚠️ Possible Emergency', warn: true,  body: 'Difficulty breathing may indicate a serious condition. <strong>Seek immediate medical attention.</strong>' },
+  'fever':                { title: 'Possible: Viral or Bacterial Infection', warn: false, body: '<ul><li>Rest and stay well-hydrated (8–10 glasses of water)</li><li>Take paracetamol or ibuprofen to reduce fever</li><li>Monitor temperature — seek care if above 39.5°C (103°F)</li><li>Consult a doctor if fever persists more than 3 days</li></ul>' },
+  'headache':             { title: 'Possible: Tension Headache or Dehydration', warn: false, body: '<ul><li>Drink plenty of water immediately</li><li>Rest in a quiet, dark room</li><li>Consider over-the-counter pain relief (paracetamol)</li><li>Seek care if headache is sudden, severe, or with fever/stiff neck</li></ul>' },
+  'cough':                { title: 'Possible: Upper Respiratory Infection', warn: false, body: '<ul><li>Stay hydrated and rest</li><li>Honey and warm liquids soothe the throat</li><li>Use a humidifier if the air is dry</li><li>See a doctor if cough lasts more than 2 weeks or has blood</li></ul>' },
+  'sore throat':          { title: 'Possible: Viral Pharyngitis or Tonsillitis', warn: false, body: '<ul><li>Gargle with warm salt water 3–4 times a day</li><li>Stay hydrated with warm fluids</li><li>Throat lozenges can provide relief</li><li>See a doctor if severe or lasts more than 5 days</li></ul>' },
+  'nausea':               { title: 'Possible: Gastritis or Viral Infection', warn: false, body: '<ul><li>Eat small, bland meals (rice, toast, banana)</li><li>Avoid spicy, fatty, or acidic foods</li><li>Sip clear fluids slowly to stay hydrated</li><li>Seek care if nausea is severe or lasts more than 2 days</li></ul>' },
+  'fatigue':              { title: 'Possible: Anaemia, Stress, or Poor Sleep', warn: false, body: '<ul><li>Ensure 7–8 hours of quality sleep per night</li><li>Stay hydrated and eat iron-rich foods</li><li>Reduce stress with light exercise or meditation</li><li>See a doctor if fatigue is persistent or unexplained</li></ul>' },
+  'stomach ache':         { title: 'Possible: Indigestion, Gas, or Gastritis', warn: false, body: '<ul><li>Avoid spicy, fatty, or fried food</li><li>Try warm water with ginger or jeera (cumin)</li><li>Eat smaller, frequent meals</li><li>Seek care if pain is severe or accompanied by vomiting/fever</li></ul>' },
+  'dizziness':            { title: 'Possible: Low Blood Pressure or Dehydration', warn: false, body: '<ul><li>Sit or lie down immediately to prevent falling</li><li>Drink water and have a light snack</li><li>Avoid sudden movements when standing up</li><li>See a doctor if dizziness is frequent or with chest pain</li></ul>' },
+  'body aches':           { title: 'Possible: Viral Infection or Flu', warn: false, body: '<ul><li>Rest as much as possible</li><li>Take paracetamol or

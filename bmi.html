@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator — HealthMate</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-blob"></div></div>
+<div class="page">
+  <nav class="navbar">
+    <a class="nav-brand" href="/"><div class="nav-logo"><i class="ti ti-heart-rate-monitor"></i></div><span class="nav-brand-name">HealthMate</span></a>
+    <ul class="nav-links">
+      <li><a href="/symptom"><i class="ti ti-stethoscope"></i> Symptoms</a></li>
+      <li><a href="/medicine"><i class="ti ti-pill"></i> Medicine</a></li>
+      <li><a href="/diet"><i class="ti ti-salad"></i> Diet</a></li>
+      <li><a href="/bmi" class="active"><i class="ti ti-scale"></i> BMI</a></li>
+    </ul>
+  </nav>
+  <div class="inner-page" style="max-width:580px;">
+    <div class="page-header">
+      <h1><i class="ti ti-scale" style="color:var(--amber-400);margin-right:10px;vertical-align:-3px;"></i>BMI Calculator</h1>
+      <p>Calculate your Body Mass Index and understand what it means for your health.</p>
+    </div>
+    <div class="panel">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Weight (kg)</label>
+          <input type="number" id="weight" placeholder="e.g. 70" min="20" max="300" step="0.1">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Height (m)</label>
+          <input type="number" id="height" placeholder="e.g. 1.75" min="1.0" max="2.5" step="0.01">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calculateBMI()" style="width:100%;justify-content:center;font-size:16px;padding:14px 24px;">
+        <i class="ti ti-calculator"></i> Calculate BMI
+      </button>
+      <div id="result" class="bmi-result"></div>
+    </div>
+
+    <div class="panel" style="margin-top:20px;">
+      <p class="section-label" style="margin-bottom:14px;">BMI reference scale</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="padding:12px 14px;background:var(--blue-50);border-radius:10px;border:1px solid rgba(55,138,221,0.15);">
+          <div style="font-weight:600;color:var(--blue-600);font-size:14px;">🔵 Underweight</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">BMI below 18.5</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">May need to gain weight</div>
+        </div>
+        <div style="padding:12px 14px;background:var(--teal-50);border-radius:10px;border:1px solid rgba(29,158,117,0.15);">
+          <div style="font-weight:600;color:var(--teal-600);font-size:14px;">🟢 Normal Weight</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">BMI 18.5 – 24.9</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Healthy range</div>
+        </div>
+        <div style="padding:12px 14px;background:var(--amber-50);border-radius:10px;border:1px solid rgba(186,117,23,0.15);">
+          <div style="font-weight:600;color:var(--amber-400);font-size:14px;">🟡 Overweight</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">BMI 25 – 29.9</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Diet & exercise advised</div>
+        </div>
+        <div style="padding:12px 14px;background:var(--coral-50);border-radius:10px;border:1px solid rgba(216,90,48,0.15);">
+          <div style="font-weight:600;color:var(--coral-600);font-size:14px;">🔴 Obese</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">BMI 30 and above</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Consult a doctor</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;text-align:center;">
+      <a href="/diet" class="btn btn-secondary" style="margin-right:8px;"><i class="ti ti-salad"></i> View Diet Plans</a>
+      <a href="/symptom" class="btn btn-secondary"><i class="ti ti-stethoscope"></i> Check Symptoms</a>
+    </div>
+  </div>
+</div>
+<script>
+async function calculateBMI() {
+  const weight = parseFloat(document.getElementById('weight').value);
+  const height = parseFloat(document.getElementById('height').value);
+  const result = document.getElementById('result');
+  if (!weight || !height || weight <= 0 || height <= 0) {
+    result.className = 'bmi-result show normal';
+    result.innerHTML = '<p style="color:var(--text-secondary)">Please enter valid weight and height values.</p>';
+    return;
+  }
+  if (height > 3) {
+    result.className = 'bmi-result show overweight';
+    result.innerHTML = '<p style="color:var(--amber-400)">Height should be in metres (e.g. 1.75 for 175 cm). Did you enter it in cm?</p>';
+    return;
+  }
+  try {
+    const res = await fetch('/calculate_bmi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `weight=${weight}&height=${height}`
+    });
+    const data = await res.json();
+    const classes = { 'Underweight':'underweight', 'Normal Weight':'normal', 'Overweight':'overweight', 'Obese':'obese' };
+    const colors  = { 'Underweight':'var(--blue-600)', 'Normal Weight':'var(--teal-600)', 'Overweight':'var(--amber-400)', 'Obese':'var(--coral-600)' };
+    result.className = `bmi-result show ${classes[data.status]}`;
+    result.innerHTML = `
+      <span class="bmi-num" style="color:${colors[data.status]}">${data.bmi}</span>
+      <div class="bmi-status" style="color:${colors[data.status]}">${data.status}</div>
+      <div class="bmi-tip">${data.tip}</div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);">
+        <a href="/diet" class="btn btn-secondary" style="font-size:13px;padding:8px 14px;">
+          <i class="ti ti-salad"></i> See recommended diet plan
+        </a>
+      </div>`;
+  } catch (err) {
+    result.className = 'bmi-result show normal';
+    result.innerHTML = '<p>Error calculating BMI. Please try again.</p>';
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') calculateBMI(); });
+</script>
+</body>
+</html>

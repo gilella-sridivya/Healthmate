@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Info — HealthMate</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-blob"></div></div>
+<div class="page">
+  <nav class="navbar">
+    <a class="nav-brand" href="/"><div class="nav-logo"><i class="ti ti-heart-rate-monitor"></i></div><span class="nav-brand-name">HealthMate</span></a>
+    <ul class="nav-links">
+      <li><a href="/symptom"><i class="ti ti-stethoscope"></i> Symptoms</a></li>
+      <li><a href="/medicine" class="active"><i class="ti ti-pill"></i> Medicine</a></li>
+      <li><a href="/diet"><i class="ti ti-salad"></i> Diet</a></li>
+      <li><a href="/bmi"><i class="ti ti-scale"></i> BMI</a></li>
+    </ul>
+  </nav>
+  <div class="inner-page">
+    <div class="page-header">
+      <h1><i class="ti ti-pill" style="color:var(--coral-400);margin-right:10px;vertical-align:-3px;"></i>Medicine Information</h1>
+      <p>Search for medication details including uses, dosage guidelines, and precautions.</p>
+    </div>
+    <div class="panel">
+      <div class="form-group">
+        <label>Search medicine name</label>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="medInput" placeholder="e.g. Paracetamol, Ibuprofen, Amoxicillin…" onkeydown="if(event.key==='Enter')searchMed()" style="flex:1;">
+          <button class="btn btn-primary" onclick="searchMed()"><i class="ti ti-search"></i> Search</button>
+        </div>
+      </div>
+      <p class="section-label" style="margin-bottom:8px;">Quick search</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+        <button class="sym-tag" onclick="quickSearch('paracetamol')">Paracetamol</button>
+        <button class="sym-tag" onclick="quickSearch('ibuprofen')">Ibuprofen</button>
+        <button class="sym-tag" onclick="quickSearch('aspirin')">Aspirin</button>
+        <button class="sym-tag" onclick="quickSearch('amoxicillin')">Amoxicillin</button>
+        <button class="sym-tag" onclick="quickSearch('omeprazole')">Omeprazole</button>
+        <button class="sym-tag" onclick="quickSearch('cetirizine')">Cetirizine</button>
+        <button class="sym-tag" onclick="quickSearch('metformin')">Metformin</button>
+        <button class="sym-tag" onclick="quickSearch('azithromycin')">Azithromycin</button>
+        <button class="sym-tag" onclick="quickSearch('dolo')">Dolo 650</button>
+        <button class="sym-tag" onclick="quickSearch('pantoprazole')">Pantoprazole</button>
+        <button class="sym-tag" onclick="quickSearch('vitamin d')">Vitamin D</button>
+        <button class="sym-tag" onclick="quickSearch('vitamin c')">Vitamin C</button>
+      </div>
+      <div id="medResult" class="result-card"></div>
+    </div>
+  </div>
+</div>
+<script>
+const medicines = {
+  paracetamol:  { name:'Paracetamol (Acetaminophen)', cat:'Analgesic / Antipyretic', color:'teal',   uses:['Mild to moderate pain relief','Fever reduction','Headaches and migraines','Muscle aches','Post-vaccination fever'], dosage:'Adults: 500–1000 mg every 4–6 hours. Max 4000 mg/day. Children: as per weight.', side:['Rare at recommended doses','Liver damage in overdose','Skin rash (uncommon)'], warn:'Avoid alcohol. Do not exceed the recommended dose. Use with caution in liver disease.' },
+  ibuprofen:    { name:'Ibuprofen', cat:'NSAID (Anti-inflammatory)', color:'blue',   uses:['Pain and inflammation','Fever','Arthritis','Menstrual cramps','Dental pain','Sports injuries'], dosage:'Adults: 200–400 mg every 4–6 hours. Max 1200 mg/day (OTC). Take with food.', side:['Stomach upset or ulcers','Increased blood pressure','Kidney effects with long-term use','Heartburn'], warn:'Take with food. Avoid with stomach ulcers, kidney issues, or blood thinners. Not recommended in pregnancy.' },
+  aspirin:      { name:'Aspirin', cat:'NSAID / Antiplatelet', color:'coral',  uses:['Pain relief','Fever','Anti-inflammatory','Heart attack prevention (low dose)','Stroke prevention'], dosage:'Pain/fever: 325–650 mg every 4 hours. Cardiac: 75–150 mg once daily (doctor prescribed).', side:['Stomach bleeding','Tinnitus at high doses','Allergic reactions','Nausea'], warn:"Do not give to children under 16 (Reye's syndrome risk). Avoid in pregnancy. Consult doctor for cardiac use." },
+  amoxicillin:  { name:'Amoxicillin', cat:'Antibiotic (Penicillin class)', color:'purple', uses:['Bacterial infections','Ear and throat infections','Urinary tract infections','Pneumonia','Skin infections'], dosage:'Adults: 250–500 mg every 8 hours or 875 mg every 12 hours. As prescribed by doctor.', side:['Diarrhea','Nausea','Skin rash','Allergic reaction (rare but serious)','Yeast infections'], warn:'Requires prescription. Complete the full course. Avoid if allergic to penicillin. Not effective against viral infections.' },
+  omeprazole:   { name:'Omeprazole', cat:'Proton Pump Inhibitor (PPI)', color:'teal',   uses:['Acid reflux (GERD)','Stomach ulcers','H. pylori (with antibiotics)','Heartburn','Zollinger-Ellison syndrome'], dosage:'Adults: 20–40 mg once daily, 30–60 min before meals. Duration as directed by doctor.', side:['Headache','Diarrhea','Nausea','Low magnesium with long-term use','Increased infection risk'], warn:'Not for immediate heartburn relief. Long-term use (>8 weeks) should be supervised by a doctor.' },
+  cetirizine:   { name:'Cetirizine', cat:'Antihistamine (2nd generation)', color:'blue',   uses:['Allergic rhinitis (hay fever)','Urticaria (hives)','Itching and skin allergies','Runny nose and sneezing','Dust mite or pet allergy'], dosage:'Adults and children >6 yrs: 10 mg once daily. Children 2–6 yrs: 5 mg once daily.', side:['Mild drowsiness','Dry mouth','Headache','Fatigue'], warn:'May cause drowsiness — caution when driving. Avoid alcohol. Generally safe but consult doctor in pregnancy.' },
+  metformin:    { name:'Metformin', cat:'Antidiabetic (Biguanide)', color:'purple', uses:['Type 2 diabetes management','Polycystic ovary syndrome (PCOS)','Insulin resistance','Pre-diabetes'], dosage:'Starting: 500 mg once or twice daily with meals. Maintenance: 1000–2000 mg/day. Requires prescription.', side:['Nausea and diarrhea (especially initially)','Metallic taste','Stomach upset','Rare: lactic acidosis'], warn:'Requires prescription. Take with food to reduce GI side effects. Monitor kidney function. Stop before contrast dye procedures.' },
+  azithromycin: { name:'Azithromycin (Z-Pak)', cat:'Antibiotic (Macrolide class)', color:'coral',  uses:['Respiratory tract infections','Pneumonia','Sinusitis','Ear infections','Sexually transmitted infections (chlamydia)'], dosage:'Adults: 500 mg on day 1, then 250 mg once daily for 4 days. As prescribed.', side:['Nausea and vomiting','Diarrhea','Abdominal pain','Rarely: heart rhythm changes'], warn:'Requires prescription. Avoid in patients with heart rhythm disorders. Complete the full course.' },
+  dolo:         { name:'Dolo 650 (Paracetamol 650 mg)', cat:'Analgesic / Antipyretic', color:'teal',   uses:['Fever (including COVID-19 fever)','Mild to moderate pain','Headaches','Body aches','Post-vaccination fever'], dosage:'Adults: 1 tablet (650 mg) every 4–6 hours. Maximum 6 tablets (3900 mg) per day.', side:['Rare at normal doses','Nausea (uncommon)','Liver damage in overdose'], warn:'Do not exceed 6 tablets per day. Avoid alcohol. Use with caution in liver disease. Space doses at least 4 hours apart.' },
+  pantoprazole: { name:'Pantoprazole', cat:'Proton Pump Inhibitor (PPI)', color:'blue',   uses:['Acid reflux (GERD)','Gastric and duodenal ulcers','Erosive esophagitis','Zollinger-Ellison syndrome'], dosage:'Adults: 40 mg once daily, 30–60 min before breakfast. Duration as prescribed.', side:['Headache','Diarrhea','Nausea','Flatulence','Low magnesium with long-term use'], warn:'Long-term use should be medically supervised. May mask symptoms of stomach cancer. Take before meals.' },
+  'vitamin d':  { name:'Vitamin D3 (Cholecalciferol)', cat:'Vitamin / Supplement', color:'amber',  uses:['Vitamin D deficiency','Bone health and calcium absorption','Immune system support','Muscle function','Prevention of rickets / osteoporosis'], dosage:'General maintenance: 400–800 IU/day. Deficiency treatment: 1000–4000 IU/day or as prescribed. Sunlight exposure recommended.', side:['Toxicity with very high doses (>10,000 IU/day)','Nausea, weakness at toxic levels','Hypercalcemia (excess calcium) with overdose'], warn:'Fat-soluble — do not exceed recommended doses. Get levels tested before high-dose supplementation. Take with fatty food for best absorption.' },
+  'vitamin c':  { name:'Vitamin C (Ascorbic Acid)', cat:'Vitamin / Antioxidant', color:'coral',  uses:['Vitamin C deficiency (scurvy prevention)','Immune support','Antioxidant protection','Collagen synthesis','Wound healing','Iron absorption'], dosage:'Daily requirement: 65–90 mg/day. Supplementation: 500–1000 mg/day. Upper limit: 2000 mg/day.', side:['Stomach upset at high doses','Diarrhea (>2000 mg/day)','Kidney stones with very high doses (rare)'], warn:'Generally safe at normal doses. Doses above 2000 mg/day may cause GI issues. Drink plenty of water when supplementing.' },
+};
+
+function quickSearch(key) {
+  document.getElementById('medInput').value = key;
+  searchMed();
+}
+
+function searchMed() {
+  const query = document.getElementById('medInput').value.toLowerCase().trim();
+  const result = document.getElementById('medResult');
+  if (!query) { result.className = 'result-card show'; result.innerHTML = '<p style="color:var(--text-secondary)">Please enter a medicine name to search.</p>'; return; }
+  const key = Object.keys(medicines).find(k => k.includes(query) || query.includes(k));
+  if (key) {
+    const m = medicines[key];
+    const colorMap = { teal:'teal', blue:'blue', coral:'coral', purple:'purple', amber:'amber' };
+    result.className = 'result-card show';
+    result.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div class="card-icon ${colorMap[m.color]}" style="font-size:22px;"><i class="ti ti-pill"></i></div>
+        <div>
+          <div style="font-size:17px;font-weight:600;">${m.name}</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${m.cat}</div>
+        </div>
+      </div>
+      <p class="section-label" style="margin-bottom:6px;">Uses</p>
+      <ul style="font-size:14px;color:var(--text-secondary);padding-left:18px;line-height:1.8;margin-bottom:14px;">${m.uses.map(u=>`<li>${u}</li>`).join('')}</ul>
+      <div style="background:var(--teal-50);border-radius:8px;padding:12px 16px;margin-bottom:12px;">
+        <p class="section-label" style="margin-bottom:4px;">Dosage guidance</p>
+        <p style="font-size:14px;color:var(--teal-600);">${m.dosage}</p>
+      </div>
+      <p class="section-label" style="margin-bottom:6px;">Possible side effects</p>
+      <ul style="font-size:14px;color:var(--text-secondary);padding-left:18px;line-height:1.8;margin-bottom:14px;">${m.side.map(s=>`<li>${s}</li>`).join('')}</ul>
+      <div style="background:var(--amber-50);border-radius:8px;padding:12px 16px;">
+        <p class="section-label" style="margin-bottom:4px;">⚠️ Precautions</p>
+        <p style="font-size:14px;color:var(--amber-400);">${m.warn}</p>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">Always follow your doctor's or pharmacist's instructions. This is for general guidance only.</p>`;
+  } else {
+    result.className = 'result-card show';
+    result.innerHTML = `<p style="font-size:15px;font-weight:600;margin-bottom:8px;">Medicine not found</p><p style="font-size:14px;color:var(--text-secondary);">No information available for "<strong>${query}</strong>". Please consult a pharmacist or doctor for details.</p>`;
+  }
+}
+</script>
+</body>
+</html>
